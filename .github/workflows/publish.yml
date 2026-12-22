@@ -1,0 +1,72 @@
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"   # re-sign daily so revoked.json stays fresh
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: any }
+          - { os: ubuntu-latest, platform: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, platform: linux-aarch64 }
+          - { os: macos-14, platform: macos-aarch64 }
+          - { os: macos-13, platform: macos-x86_64 }
+          - { os: windows-latest, platform: windows-x86_64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: andrebaaij/comms-house
+          path: comms-house
+          token: ${{ secrets.MAIN_REPO_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+      - name: Build, package and sign
+        shell: bash
+        env:
+          REGISTRY_SUBKEY: ${{ secrets.REGISTRY_SUBKEY }}
+          REGISTRY_SUBKEY_CERT: ${{ secrets.REGISTRY_SUBKEY_CERT }}
+        run: comms-house/target/release/comms-registry build extensions.toml --platform ${{ matrix.platform }} --work work --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.platform }}
+          path: out
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: andrebaaij/comms-house
+          path: comms-house
+          token: ${{ secrets.MAIN_REPO_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Merge, sign index.json and revoked.json
+        env:
+          REGISTRY_SUBKEY: ${{ secrets.REGISTRY_SUBKEY }}
+          REGISTRY_SUBKEY_CERT: ${{ secrets.REGISTRY_SUBKEY_CERT }}
+        run: |
+          mkdir -p site/pkgs
+          cp parts/*/pkgs/* site/pkgs/ 2>/dev/null || true
+          args=""; for d in parts/*/fragments; do args="$args --fragments $d"; done
+          comms-house/target/release/comms-registry publish $args --site site --revoked revoked.toml
+          comms-house/target/release/comms-registry verify --site site --root "${{ vars.REGISTRY_ROOT_PUBLIC_KEY }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

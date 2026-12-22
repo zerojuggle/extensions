@@ -1,0 +1,27 @@
+name: check
+on:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: andrebaaij/comms-house
+          path: comms-house
+          token: ${{ secrets.MAIN_REPO_TOKEN }}   # the main repo is private for now
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the registry tool
+        run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+      - name: Validate extensions.toml
+        run: comms-house/target/release/comms-registry check extensions.toml
+      # Data-only extensions are built (cloned, validated, packed) without signing keys on PRs.
+      - name: Build data-only extensions (unsigned dry run)
+        env:
+          REGISTRY_SUBKEY: ""
+        run: |
+          comms-house/target/release/comms-registry keygen-root --out /tmp/k >/dev/null
+          comms-house/target/release/comms-registry keygen-subkey --root /tmp/k/root.key --name pr --not-after 2999-01-01T00:00:00Z --out /tmp/k
+          comms-house/target/release/comms-registry build extensions.toml --platform any --work /tmp/work --out /tmp/out \
+            --subkey /tmp/k/subkey.key --cert /tmp/k/subkey.cert.json

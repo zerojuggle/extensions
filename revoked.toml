@@ -1,0 +1,10 @@
+# Revocations, published (signed) as revoked.json. The app switches these off at its next start, even offline.
+#
+# [[extension]]
+# id = "some-theme"
+# versions = ["1.0.0"]          # empty or omitted = every version
+# reason = "loaded a remote tracking image"
+#
+# [[key]]
+# fingerprint = "0123456789abcdef"  # a publisher key or a CI subkey (comms-registry prints fingerprints)
+# reason = "CI subkey rotated after a leak"

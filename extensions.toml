@@ -1,0 +1,19 @@
+# The Comms House extension index. One entry per extension, pinned to a full commit.
+# CI (.github/workflows/publish.yml) builds each entry from that commit, packages and signs it, and publishes
+# index.json + revoked.json (signed) to GitHub Pages. To add or update an extension, open a PR changing its commit.
+
+# A data-only extension (themes / icon themes / keymaps): no build step.
+# [[extension]]
+# id = "ayu"
+# repository = "https://github.com/someone/comms-house-ayu"
+# commit = "0123456789abcdef0123456789abcdef01234567"
+# path = "."                       # folder holding extension.toml (optional)
+
+# A connector: build command per platform, and where the built binary is.
+# [[extension]]
+# id = "example-connector"
+# repository = "https://github.com/someone/comms-example-connector"
+# commit = "89abcdef0123456789abcdef0123456789abcdef"
+# build = ["cargo", "build", "--release", "-p", "example-connector"]
+# [extension.binaries]
+# "bin/example-connector" = "target/release/example-connector{exe}"
