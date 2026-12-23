@@ -1,6 +1,6 @@
 # Comms House extension index
 
-This repository (`andrebaaij/comms-house-extensions`) lists the extensions the Comms House app offers under
+This repository (`zerojuggle/extensions`) lists the extensions the Comms House app offers under
 Settings › Extensions › Available. It holds no extension code: `extensions.toml` pins each extension to a git
 repository and a full commit. CI builds every pinned commit, packages it, signs it, and publishes to GitHub Pages:
 
@@ -8,7 +8,7 @@ repository and a full commit. CI builds every pinned commit, packages it, signs 
 - `revoked.json` + `revoked.json.sig`: revoked extensions, versions and keys (from `revoked.toml`)
 - `pkgs/<id>-<version>-<platform>.tar.gz`
 
-The app fetches `https://andrebaaij.github.io/comms-house-extensions/index.json` (override with
+The app fetches `https://extensions.zerojuggle.com/index.json` (override with
 `COMMS_EXTENSIONS_INDEX`), checks the signature against the registry root key pinned in the app, caches it,
 and enforces `revoked.json` at every start, offline too.
 
