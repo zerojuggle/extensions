@@ -12,6 +12,8 @@ jobs:
           path: comms-house
           token: ${{ secrets.MAIN_REPO_TOKEN }}   # the main repo is private for now
       - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config
       - name: Build the registry tool
         run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
       - name: Validate extensions.toml
