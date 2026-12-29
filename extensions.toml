@@ -9,12 +9,14 @@
 # commit = "0123456789abcdef0123456789abcdef01234567"
 # path = "."                       # folder holding extension.toml (optional)
 
-# A connector: build command per platform, and where the built binary is.
+# A connector: build command, the platforms CI builds it for (the keys of its [connector.entry]; the publish
+# workflow only runs a build job for platforms some connector lists), and where the built binary is.
 # [[extension]]
 # id = "example-connector"
 # repository = "https://github.com/someone/zj-example-connector"
 # commit = "89abcdef0123456789abcdef0123456789abcdef"
 # build = ["cargo", "build", "--release", "-p", "example-connector"]
+# platforms = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
 # [extension.binaries]
 # "bin/example-connector" = "target/release/example-connector{exe}"
 
