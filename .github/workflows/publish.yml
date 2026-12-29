@@ -61,7 +61,6 @@ jobs:
   publish:
     needs: [plan, build]
     runs-on: ubuntu-latest
-    environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -89,4 +88,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - uses: actions/deploy-pages@v4
+  # Its own job, as in GitHub's Pages template: deploy-pages looks the artifact up through the artifacts API, which
+  # lags a just-finalized upload; run right after the upload step it found none (then, on a re-run, two).
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
