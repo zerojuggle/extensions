@@ -9,21 +9,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: zerojuggle/zerojuggle
-          path: comms-house
+          path: zerojuggle
           token: ${{ secrets.MAIN_REPO_TOKEN }}   # the main repo is private for now
       - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config
       - name: Build the registry tool
-        run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+        run: cargo build --release -p zj-registry --manifest-path zerojuggle/Cargo.toml
       - name: Validate extensions.toml
-        run: comms-house/target/release/comms-registry check extensions.toml
+        run: zerojuggle/target/release/zj-registry check extensions.toml
       # Data-only extensions are built (cloned, validated, packed) without signing keys on PRs.
       - name: Build data-only extensions (unsigned dry run)
         env:
           REGISTRY_SUBKEY: ""
         run: |
-          comms-house/target/release/comms-registry keygen-root --out /tmp/k >/dev/null
-          comms-house/target/release/comms-registry keygen-subkey --root /tmp/k/root.key --name pr --not-after 2999-01-01T00:00:00Z --out /tmp/k
-          comms-house/target/release/comms-registry build extensions.toml --platform any --work /tmp/work --out /tmp/out \
+          zerojuggle/target/release/zj-registry keygen-root --out /tmp/k >/dev/null
+          zerojuggle/target/release/zj-registry keygen-subkey --root /tmp/k/root.key --name pr --not-after 2999-01-01T00:00:00Z --out /tmp/k
+          zerojuggle/target/release/zj-registry build extensions.toml --platform any --work /tmp/work --out /tmp/out \
             --subkey /tmp/k/subkey.key --cert /tmp/k/subkey.cert.json

@@ -1,0 +1,59 @@
+# Which Zed themes the ZeroJuggle index offers (Settings › Appearance › Theme gallery). Read by
+# `zj-registry import-zed-themes registry/zed-themes.toml --extensions registry/extensions.toml --report registry/zed-themes-report.md`,
+# which pins every entry to the commit Zed's public index points at, matches the LICENSE text at that commit and
+# writes the `[[extension]]` entries into extensions.toml (between the markers). An entry whose licence is not
+# clearly permissive (MIT, Apache-2.0, BSD, ISC) is skipped and named in the report, never written.
+#
+# Add a theme here, run the import, review the report, commit extensions.toml + the report.
+
+index_repository = "https://github.com/zed-industries/extensions"
+zed_repository = "https://github.com/zed-industries/zed"
+
+# Zed extensions, by their id in Zed's index.
+[[extension]]
+id = "andromeda"
+[[extension]]
+id = "catppuccin"
+[[extension]]
+id = "dracula"
+[[extension]]
+id = "everforest"
+[[extension]]
+id = "github-theme"
+[[extension]]
+id = "gruvbox-material"
+[[extension]]
+id = "nord"
+[[extension]]
+id = "rose-pine-theme"
+[[extension]]
+id = "summercamp-theme"
+[[extension]]
+id = "tokyo-night"
+# GPL-3.0 at the time of writing: listed so the report keeps saying why they are not offered.
+[[extension]]
+id = "one-dark-pro"
+[[extension]]
+id = "solarized"
+
+# Theme families bundled in the zed repo (assets/themes/<family>/, with a LICENSE each).
+[[family]]
+id = "ayu"
+name = "Ayu"
+path = "assets/themes/ayu"
+version = "1.0.0"
+authors = ["Ike Ku", "Zed Industries"]
+[[family]]
+id = "one"
+name = "One"
+path = "assets/themes/one"
+version = "1.0.0"
+authors = ["GitHub Inc. (Atom One)", "Zed Industries"]
+# The LICENSE in this folder is the MIT text with the copyright line left as the template ("<YEAR> <COPYRIGHT
+# HOLDER>"); upstream morhetz/gruvbox states MIT/X11 in its README. Offered on that basis; see the report.
+[[family]]
+id = "gruvbox"
+name = "Gruvbox"
+path = "assets/themes/gruvbox"
+version = "1.0.0"
+authors = ["Pavel Pertsev (morhetz/gruvbox)", "Zed Industries"]

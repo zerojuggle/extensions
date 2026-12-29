@@ -6,5 +6,5 @@
 # reason = "loaded a remote tracking image"
 #
 # [[key]]
-# fingerprint = "0123456789abcdef"  # a publisher key or a CI subkey (comms-registry prints fingerprints)
+# fingerprint = "0123456789abcdef"  # a publisher key or a CI subkey (zj-registry prints fingerprints)
 # reason = "CI subkey rotated after a leak"

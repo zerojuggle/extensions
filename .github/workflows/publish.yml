@@ -25,18 +25,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: zerojuggle/zerojuggle
-          path: comms-house
+          path: zerojuggle
           token: ${{ secrets.MAIN_REPO_TOKEN }}
       - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config
-      - run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+      - run: cargo build --release -p zj-registry --manifest-path zerojuggle/Cargo.toml
       - name: Build, package and sign
         shell: bash
         env:
           REGISTRY_SUBKEY: ${{ secrets.REGISTRY_SUBKEY }}
           REGISTRY_SUBKEY_CERT: ${{ secrets.REGISTRY_SUBKEY_CERT }}
-        run: comms-house/target/release/comms-registry build extensions.toml --platform ${{ matrix.platform }} --work work --out out
+        run: zerojuggle/target/release/zj-registry build extensions.toml --platform ${{ matrix.platform }} --work work --out out
       - uses: actions/upload-artifact@v4
         with:
           name: out-${{ matrix.platform }}
@@ -50,12 +50,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: zerojuggle/zerojuggle
-          path: comms-house
+          path: zerojuggle
           token: ${{ secrets.MAIN_REPO_TOKEN }}
       - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config
-      - run: cargo build --release -p comms-registry --manifest-path comms-house/Cargo.toml
+      - run: cargo build --release -p zj-registry --manifest-path zerojuggle/Cargo.toml
       - uses: actions/download-artifact@v4
         with:
           path: parts
@@ -67,8 +67,8 @@ jobs:
           mkdir -p site/pkgs
           cp parts/*/pkgs/* site/pkgs/ 2>/dev/null || true
           args=""; for d in parts/*/fragments; do args="$args --fragments $d"; done
-          comms-house/target/release/comms-registry publish $args --site site --revoked revoked.toml
-          comms-house/target/release/comms-registry verify --site site --root "${{ vars.REGISTRY_ROOT_PUBLIC_KEY }}"
+          zerojuggle/target/release/zj-registry publish $args --site site --revoked revoked.toml
+          zerojuggle/target/release/zj-registry verify --site site --root "${{ vars.REGISTRY_ROOT_PUBLIC_KEY }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
